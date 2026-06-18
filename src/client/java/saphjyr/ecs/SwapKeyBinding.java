@@ -47,15 +47,16 @@ public class SwapKeyBinding extends KeyMapping {
 
         try {
             Minecraft client = Minecraft.getInstance();
+            var currentScreen = client.gui.screen();
         
             // If the the inventory screen, trigger swap
-            if (client.screen instanceof InventoryScreen) {
+            if (currentScreen instanceof InventoryScreen) {
                 InventoryUtils.swapChestplate(client);
             }
 
             //If in the creative screen, only trigger when in the inventory tab
-            if (client.screen instanceof CreativeModeInventoryScreen) {
-                CreativeModeInventoryScreen cis = (CreativeModeInventoryScreen)client.screen;
+            if (currentScreen instanceof CreativeModeInventoryScreen) {
+                CreativeModeInventoryScreen cis = (CreativeModeInventoryScreen) currentScreen;
                 if(cis.isInventoryOpen()) {
                     InventoryUtils.swapChestplate(client);
                 }
