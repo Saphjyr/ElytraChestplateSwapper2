@@ -2,6 +2,7 @@ package saphjyr.ecs;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -88,7 +89,7 @@ public class InventoryUtils {
     }
 
     private static boolean isElytra(ItemStack stack) {
-        return stack.getItem() == Items.ELYTRA;
+        return stack.has(DataComponents.GLIDER);
     }
 
     private static boolean isChestplate(ItemStack stack) {
