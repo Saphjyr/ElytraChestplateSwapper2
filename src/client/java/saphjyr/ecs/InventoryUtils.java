@@ -7,6 +7,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.fabricmc.api.Environment;
 
 public class InventoryUtils {
@@ -74,7 +75,7 @@ public class InventoryUtils {
         }
 
         // Get the itemstack in the chestplate slot
-        ItemStack wearedItemStack =  client.player.getInventory().getItem(38);
+        ItemStack wearedItemStack = client.player.getItemBySlot(EquipmentSlot.CHEST);
         if (wearedItemStack.isEmpty() && elytraSlot >= 0) {
             sendSwapPackets(elytraSlot, client);
         }
@@ -110,22 +111,39 @@ public class InventoryUtils {
         return true;
     }
 
-    private static void sendSwapPackets(int slot, Minecraft client) {
-        int sentSlot = slot;
-        if (sentSlot == 40) sentSlot += 5; // Off Hand offset
-        if(sentSlot < Inventory.getSelectionSize()) sentSlot += 36;   // Toolbar offset
+    private static int getArmorMenuSlot(Minecraft client, EquipmentSlot equipmentSlot) {
+        int containerSlot = equipmentSlot.getIndex(Inventory.INVENTORY_SIZE);
 
-        if (client.gameMode != null) {
-
-            // Take the item to swap to
-            client.gameMode.handleContainerInput(0, sentSlot, 0, ContainerInput.PICKUP, client.player);
-
-            // Put it in the armor slot
-            client.gameMode.handleContainerInput(0, 6, 0, ContainerInput.PICKUP, client.player);
-
-            // Put back what was in the armor slot (can be air)
-            client.gameMode.handleContainerInput(0, sentSlot, 0, ContainerInput.PICKUP, client.player);
+        for (int i = InventoryMenu.ARMOR_SLOT_START; i < InventoryMenu.ARMOR_SLOT_END; i++) {
+            if (client.player.inventoryMenu.slots.get(i).getContainerSlot() == containerSlot) {
+                return i;
+            }
         }
+        return -1;
+    }
+
+    private static int getMenuSlot(int slot) {
+        if (slot == Inventory.SLOT_OFFHAND) return InventoryMenu.SHIELD_SLOT;
+        if (slot < Inventory.getSelectionSize()) return InventoryMenu.USE_ROW_SLOT_START + slot;
+        return slot;
+    }
+
+    private static void sendSwapPackets(int slot, Minecraft client) {
+        if (client.gameMode == null) return;
+
+        int chestMenuSlot = getArmorMenuSlot(client, EquipmentSlot.CHEST);
+        if (chestMenuSlot < 0) return;
+
+        int sentSlot = getMenuSlot(slot);
+
+        // Take the item to swap to
+        client.gameMode.handleContainerInput(InventoryMenu.CONTAINER_ID, sentSlot, 0, ContainerInput.PICKUP, client.player);
+
+        // Put it in the armor slot
+        client.gameMode.handleContainerInput(InventoryMenu.CONTAINER_ID, chestMenuSlot, 0, ContainerInput.PICKUP, client.player);
+
+        // Put back what was in the armor slot (can be air)
+        client.gameMode.handleContainerInput(InventoryMenu.CONTAINER_ID, sentSlot, 0, ContainerInput.PICKUP, client.player);
     }
 
 
