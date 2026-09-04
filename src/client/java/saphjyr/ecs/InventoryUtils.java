@@ -138,6 +138,7 @@ public class InventoryUtils {
 
         // Take the item to swap to
         client.gameMode.handleContainerInput(InventoryMenu.CONTAINER_ID, sentSlot, 0, ContainerInput.PICKUP, client.player);
+        if (client.player.inventoryMenu.getCarried().isEmpty()) return;
 
         // Put it in the armor slot
         client.gameMode.handleContainerInput(InventoryMenu.CONTAINER_ID, chestMenuSlot, 0, ContainerInput.PICKUP, client.player);
