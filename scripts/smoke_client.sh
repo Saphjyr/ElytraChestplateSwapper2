@@ -28,11 +28,16 @@ USAGE
 cd "$(dirname "$0")/.."
 
 MARKER="[ECS-READY] swap keybind registered"
+
+# Reached once resource and data packs have been loaded. Waiting for this as
+# well as the marker above is what makes pack problems visible: the keybind is
+# registered long before the game touches any pack.
+STARTUP_DONE="Sound engine started"
 TIMEOUT="${ECS_SMOKE_TIMEOUT:-600}"
 OUT="build/smoke"
 
 # Mod discovery giving up. These all happen before the game window appears.
-FAILURE_PATTERN='ModFileLoadingException|Invalid modId|broken toml|Failed to load mod|Missing or unsupported mandatory dependencies|Mixin apply failed|MixinApplyError|Cannot load mixin|LoaderExceptionModCrash|Failed to start Minecraft|constructed 0 mods|classes are missing, but are reported in the mods.toml|Mod loading error has occurred|Mod Loading has failed|ModLoadingException|MixinInitialisationError|is not recognised|InvalidMixinException'
+FAILURE_PATTERN='ModFileLoadingException|Invalid modId|broken toml|Failed to load mod|Missing or unsupported mandatory dependencies|Mixin apply failed|MixinApplyError|Cannot load mixin|LoaderExceptionModCrash|Failed to start Minecraft|constructed 0 mods|classes are missing, but are reported in the mods.toml|Mod loading error has occurred|Mod Loading has failed|ModLoadingException|MixinInitialisationError|is not recognised|InvalidMixinException|Missing metadata in pack|Missing data pack|Failed to (get|read) pack'
 
 # The client could not get a usable GL context, which says nothing about the mod
 DISPLAY_PATTERN='Failed to create window|GLFW error|Requested GL version .* got version 0|No OpenGL context|glfwInit failed'
@@ -71,8 +76,14 @@ for loader in "${LOADERS[@]}"; do
     STATUS="timed out"
     DEADLINE=$((SECONDS + TIMEOUT))
 
+    SEEN_MARKER=""
+
     while [ $SECONDS -lt $DEADLINE ]; do
-        if grep -qaF "$MARKER" "$LOG"; then
+        if [ -z "$SEEN_MARKER" ] && grep -qaF "$MARKER" "$LOG"; then
+            SEEN_MARKER=1
+        fi
+        # Keep going past the keybind so pack loading is actually exercised
+        if [ -n "$SEEN_MARKER" ] && grep -qaF "$STARTUP_DONE" "$LOG"; then
             STATUS="loaded"
             break
         fi
@@ -100,7 +111,16 @@ for loader in "${LOADERS[@]}"; do
 
     case "$STATUS" in
         loaded)
-            echo "    PASS  the mod loaded and registered its keybind"
+            echo "    PASS  the mod loaded, registered its keybind and its packs mounted"
+            ;;
+        "timed out")
+            if grep -qaF "$MARKER" "$LOG"; then
+                echo "    FAIL  the keybind registered but startup never completed"
+            else
+                echo "    FAIL  the mod never registered its keybind"
+            fi
+            tail -5 "$LOG" | sed 's/^/            /'
+            FAILED=$((FAILED + 1))
             ;;
         "no display")
             echo "    SKIP  the client could not get a GL context, this says nothing about the mod"

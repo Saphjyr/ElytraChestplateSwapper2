@@ -10,7 +10,7 @@ through.
 |---|---|---|
 | JUnit (`common/`) | Which slot the swap picks: search order, hotbar/off-hand/main-inventory preference, worn-item handling, the dead-player guard | all three, since the code is shared |
 | Jar validation | Manifest parses, mod id, expanded version, entrypoint class shipped, mixin config and its targets shipped | all three |
-| Load smoke (`smoke_client.sh`) | The loader's real client starts, finds the mod, loads its entrypoint and registers the keybind | NeoForge, Forge |
+| Load smoke (`smoke_client.sh`) | The loader's real client starts, finds the mod, loads its entrypoint, registers the keybind and mounts its resource and data packs cleanly | NeoForge, Forge |
 | Fabric client game tests | The full swap end to end in a real client: screens, key input, packet round-trip | Fabric only |
 
 ## Why NeoForge and Forge need manual testing
@@ -126,9 +126,14 @@ Covers the `pressedBypass` edge detection in `SwapKeyBinding`.
 - [ ] While dead, on the respawn screen, pressing the key does nothing.
 - [ ] On a multiplayer server, the swap works and survives rapid repeated presses without item loss.
 
-## 8. Startup
+## 8. Startup and world loading
 
 - [ ] The client starts with no mod-related errors in the log.
+- [ ] No "Missing metadata in pack" or "Missing data pack" warning naming this mod.
+- [ ] **Create a new world and play for a minute.** A pack that fails to mount
+      only surfaces here: the integrated server crashes on the first block
+      update with "Can not retrieve LootModifierManager until resources have
+      loaded once", long after the mod itself loaded fine.
 - [ ] The mod appears in the loader's mod list with its name, icon and version.
 - [ ] Pressing the key on the title screen, before joining a world, does not crash.
 

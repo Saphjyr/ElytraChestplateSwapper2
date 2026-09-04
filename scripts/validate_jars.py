@@ -34,6 +34,11 @@ CLASS_FILE_OFFSET = 44
 
 # Files every loader jar must carry, coming from common/
 SHARED = [
+    # FML does not synthesise one, and without it the mod's pack is dropped:
+    # the client warns "Missing metadata in pack" and the integrated server
+    # then crashes on the first block update with "Can not retrieve
+    # LootModifierManager until resources have loaded once"
+    "pack.mcmeta",
     "saphjyr/ecs/SwapPlanner.class",
     "saphjyr/ecs/ItemClassifier.class",
     "saphjyr/ecs/InventoryUtils.class",
@@ -132,6 +137,25 @@ def validate_fabric(loader, names):
         check_mixin_config(loader, names, config)
 
 
+def check_pack_metadata(loader, names):
+    if "pack.mcmeta" not in names:
+        return
+    try:
+        meta = json.loads(read(names, "pack.mcmeta"))
+    except json.JSONDecodeError as error:
+        check(loader, False, f"pack.mcmeta parses as JSON ({error})")
+        return
+    check(loader, True, "pack.mcmeta parses as JSON")
+
+    pack = meta.get("pack", {})
+    check(loader, bool(pack.get("description")), "pack.mcmeta has a description")
+
+    # 26.2 uses min_format/max_format; a lone legacy pack_format is not enough
+    has_range = "min_format" in pack and "max_format" in pack
+    check(loader, has_range or "pack_format" in pack,
+          "pack.mcmeta declares its supported pack formats")
+
+
 def jar_manifest_attribute(names, attribute):
     raw = names.get("META-INF/MANIFEST.MF", b"").decode("utf-8", "replace")
     # MANIFEST.MF wraps long lines with a leading space
@@ -224,6 +248,8 @@ def main(argv):
 
         for path in SHARED:
             check(loader, path in names, f"{path} is shipped")
+
+        check_pack_metadata(loader, names)
 
         if loader == "fabric":
             validate_fabric(loader, names)
