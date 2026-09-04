@@ -244,7 +244,7 @@ def main(argv):
 
     libs = Path(argv[1])
     for loader in ("fabric", "neoforge", "forge"):
-        pattern = f"{MOD_ID}-*-{loader}-MC*.jar"
+        pattern = f"{MOD_ID}-*-MC*-{loader}.jar"
         matches = sorted(libs.glob(pattern))
         if not matches:
             check(loader, False, f"a jar matching {pattern} was built")

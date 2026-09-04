@@ -29,6 +29,20 @@ CURSEFORGE_PROJECT_ID = "473125"
 
 USER_AGENT = "Saphjyr/elytra-chestplate-swapper deploy script"
 
+# Titles follow what is already published. Modrinth spells the mod with a slash
+# and CurseForge without, so each platform keeps its own spelling; the loader
+# goes in brackets after it, which is where Modrinth already put "(Fabric)".
+MODRINTH_MOD_NAME = "Elytra/Chestplate Swapper"
+CURSEFORGE_MOD_NAME = "Elytra Chestplate Swapper"
+
+LOADER_LABELS = {"fabric": "Fabric", "neoforge": "NeoForge", "forge": "Forge"}
+
+
+def display_name(mod_name, mc, loader, version):
+    """Matches the existing "[26.2] Elytra Chestplate Swapper 2.0.1" titles."""
+    return f"[{mc}] {mod_name} ({LOADER_LABELS[loader]}) {version}"
+
+
 # The Fabric jar is also the Quilt jar: Quilt Loader reads fabric.mod.json
 LOADERS = {
     "fabric": {"modrinth": ["fabric", "quilt"], "curseforge": ["Fabric", "Quilt"]},
@@ -105,7 +119,7 @@ def changelog_for(version, changelog_file):
 
 
 def find_jar(libs, loader, version, mc):
-    pattern = f"*-{version}-{loader}-MC{mc}.jar"
+    pattern = f"*-{version}-MC{mc}-{loader}.jar"
     matches = sorted(Path(libs).glob(pattern))
     if not matches:
         raise DeployError(f"No jar matching {pattern} in {libs}. Run scripts/build_mod.sh first.")
@@ -143,7 +157,7 @@ def modrinth_publish(jar, loader, version, mc, changelog, release_type, token, d
         )
 
     metadata = {
-        "name": f"{version} - {loader.capitalize()} - MC {mc}",
+        "name": display_name(MODRINTH_MOD_NAME, mc, loader, version),
         "version_number": number,
         "changelog": changelog,
         "dependencies": dependencies,
@@ -237,7 +251,7 @@ def curseforge_publish(jar, loader, version, mc, changelog, release_type,
     metadata = {
         "changelog": changelog,
         "changelogType": "markdown",
-        "displayName": f"{version} - {loader.capitalize()} - MC {mc}",
+        "displayName": display_name(CURSEFORGE_MOD_NAME, mc, loader, version),
         "gameVersions": [known[name] for name in wanted],
         "releaseType": release_type,
     }

@@ -54,7 +54,9 @@ OUT="build/libs"
 # one loader no longer throws away the jars for the others.
 mkdir -p "$OUT"
 for loader in "${LOADERS[@]}"; do
-    rm -f "$OUT"/*-"$loader"-*.jar
+    # Matches the loader anywhere in the name, so jars left over from an
+    # earlier naming scheme are cleared too rather than lingering
+    rm -f "$OUT"/*"$loader"*.jar
 done
 
 TASKS=()
@@ -82,7 +84,7 @@ echo "================== Built jars =================="
 FOUND=0
 for loader in "${LOADERS[@]}"; do
     # Each loader module copies its jar here via the collectJar task
-    for jar in "$OUT"/*-"$loader"-*.jar; do
+    for jar in "$OUT"/*-"$loader".jar; do
         [ -e "$jar" ] || continue
         SIZE=$(du -h "$jar" | cut -f1)
         printf '  %-9s %s (%s)\n' "$loader" "$jar" "$SIZE"
