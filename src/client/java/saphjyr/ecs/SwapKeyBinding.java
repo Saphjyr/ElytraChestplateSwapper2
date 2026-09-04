@@ -63,7 +63,7 @@ public class SwapKeyBinding extends KeyMapping {
                 }
             }
             
-        } catch (Exception e) {
+        } catch (LinkageError | Exception e) {
             System.out.println("ECS creative inventory swapping is not compatible with this version of Minecraft");
         }
         
