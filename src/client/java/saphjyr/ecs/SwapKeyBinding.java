@@ -39,8 +39,9 @@ public class SwapKeyBinding extends KeyMapping {
     }
 
     public void setPressedBypass(boolean pressed) {
+        boolean wasPressed = pressedBypass;
         pressedBypass = pressed;
-        if (pressed) onPressBypass();
+        if (pressed && !wasPressed) onPressBypass();
     }
 
     public void onPressBypass() {
