@@ -37,6 +37,11 @@ CURSEFORGE_MOD_NAME = "Elytra Chestplate Swapper"
 
 LOADER_LABELS = {"fabric": "Fabric", "neoforge": "NeoForge", "forge": "Forge"}
 
+# CurseForge groups its game versions, and an upload must name one from the
+# Environment group as well as the Minecraft version and the modloader. Leaving
+# it out is rejected with errorCode 1021. This mod is client only.
+CURSEFORGE_ENVIRONMENTS = ["Client"]
+
 
 def display_name(mod_name, mc, loader, version):
     """Matches the existing "[26.2] Elytra Chestplate Swapper 2.0.1" titles."""
@@ -242,8 +247,8 @@ def curseforge_publish(jar, loader, version, mc, changelog, release_type,
     elif dry_run:
         return "unknown", f"{jar.name}, set CURSEFORGE_API_KEY to check"
 
-    if dry_run:
-        return "would upload", jar.name
+    if dry_run and not token:
+        return "would upload", f"{jar.name} (tags unchecked, no CURSEFORGE_TOKEN)"
 
     known = curseforge_game_versions(token)
 
@@ -265,7 +270,14 @@ def curseforge_publish(jar, loader, version, mc, changelog, release_type,
     if not tags:
         raise DeployError(f"CurseForge knows none of the loader tags for {loader}")
 
-    wanted = [mc] + tags
+    environments = [name for name in CURSEFORGE_ENVIRONMENTS if name in known]
+    if not environments:
+        raise DeployError(
+            "CurseForge did not offer any of the environment tags "
+            f"{CURSEFORGE_ENVIRONMENTS}; an upload is rejected without one."
+        )
+
+    wanted = [mc] + tags + environments
 
     metadata = {
         "changelog": changelog,
@@ -278,6 +290,9 @@ def curseforge_publish(jar, loader, version, mc, changelog, release_type,
         metadata["relations"] = {
             "projects": [{"slug": "fabric-api", "type": "requiredDependency"}]
         }
+
+    if dry_run:
+        return "would upload", f"{jar.name} as {wanted}"
 
     body, content_type = multipart({"metadata": json.dumps(metadata)}, [("file", jar)])
     result = request(
