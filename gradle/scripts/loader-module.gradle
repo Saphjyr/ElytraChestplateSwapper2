@@ -14,7 +14,13 @@ def common = project(':common')
 sourceSets.main.java.srcDir common.file('src/main/java')
 sourceSets.main.resources.srcDir common.file('src/main/resources')
 
-base.archivesName = "${rootProject.archives_base_name}-${project.name}"
+base.archivesName = rootProject.archives_base_name
+
+// Keep the published naming convention, which identifies the Minecraft version,
+// and add the loader: elytra-chestplate-swapper-2.1.0-fabric-MC26.2.jar
+tasks.withType(Jar).configureEach {
+	archiveVersion = "${project.version}-${project.name}-MC${rootProject.minecraft_version}"
+}
 
 processResources {
 	def properties = [

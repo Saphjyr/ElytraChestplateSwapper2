@@ -117,16 +117,23 @@ if [ -z "$FAST" ]; then
     # A misconfigured run sits on the title screen forever instead of failing
     TIMEOUT="${ECS_TEST_TIMEOUT:-900}"
 
+    # timeout puts its child in a new process group by default, which makes
+    # Gradle a background job for the terminal; the first time Gradle touches
+    # the tty it takes SIGTTIN and is suspended, looking exactly like a hang.
+    # --foreground keeps it in this process group, and </dev/null means nothing
+    # reads the terminal in the first place.
+
     set +e
     if [ -n "${ECS_TEST_HEADED:-}" ]; then
-        timeout "$TIMEOUT" ./gradlew :fabric:runClientGameTest "${GRADLE_ARGS[@]}" 2>&1 | tee "$LOG"
+        timeout --foreground "$TIMEOUT" \
+            ./gradlew :fabric:runClientGameTest "${GRADLE_ARGS[@]}" < /dev/null 2>&1 | tee "$LOG"
     elif ! command -v xvfb-run > /dev/null; then
         echo "xvfb-run is not installed, cannot run headless." >&2
         echo "Install xorg-server-xvfb, or set ECS_TEST_HEADED=1 to use the current display." >&2
         exit 1
     else
-        timeout "$TIMEOUT" xvfb-run -a -s "-screen 0 1280x720x24" \
-            ./gradlew :fabric:runClientGameTest "${GRADLE_ARGS[@]}" 2>&1 | tee "$LOG"
+        timeout --foreground "$TIMEOUT" xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./gradlew :fabric:runClientGameTest "${GRADLE_ARGS[@]}" < /dev/null 2>&1 | tee "$LOG"
     fi
     CLIENT_STATUS=${PIPESTATUS[0]}
     set -e

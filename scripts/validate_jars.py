@@ -114,16 +114,11 @@ def main(argv):
         return 2
 
     libs = Path(argv[1])
-    expected = {
-        "fabric": libs / f"{MOD_ID}-fabric-*.jar",
-        "neoforge": libs / f"{MOD_ID}-neoforge-*.jar",
-        "forge": libs / f"{MOD_ID}-forge-*.jar",
-    }
-
-    for loader, pattern in expected.items():
-        matches = sorted(libs.glob(pattern.name))
+    for loader in ("fabric", "neoforge", "forge"):
+        pattern = f"{MOD_ID}-*-{loader}-MC*.jar"
+        matches = sorted(libs.glob(pattern))
         if not matches:
-            check(loader, False, f"a jar matching {pattern.name} was built")
+            check(loader, False, f"a jar matching {pattern} was built")
             continue
 
         jar = matches[-1]

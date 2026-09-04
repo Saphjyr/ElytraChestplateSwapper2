@@ -84,3 +84,26 @@ Fabric is the only loader with a client gametest API, so the end-to-end suite
 runs there; the shared logic is covered by JUnit for every loader, and every
 loader jar is structurally validated. What is left for a human is in
 [MANUAL_TESTS.md](MANUAL_TESTS.md).
+
+### Releasing
+
+```bash
+./scripts/deploy_mod.sh --dry-run    # show what would be published
+./scripts/deploy_mod.sh              # build, test, then publish
+```
+
+The script builds, runs the test suite, then uploads to Modrinth and
+CurseForge. It refuses to run on a dirty working tree, and skips anything a
+platform already hosts, so re-running after a partial deploy is safe.
+
+Version and Minecraft version come from `gradle.properties`; release notes come
+from the matching `### <version>` section of `CHANGELOG.md`. Three secrets are
+needed:
+
+| Variable | What for | Where |
+|---|---|---|
+| `MODRINTH_TOKEN` | Creating versions | [modrinth.com/settings/pats](https://modrinth.com/settings/pats), scope "Create versions" |
+| `CURSEFORGE_TOKEN` | Uploading files | [legacy.curseforge.com/account/api-tokens](https://legacy.curseforge.com/account/api-tokens) |
+| `CURSEFORGE_API_KEY` | Reading which files are already published | [console.curseforge.com](https://console.curseforge.com/) |
+
+Run the manual tests before publishing a release.
