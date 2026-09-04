@@ -1,5 +1,7 @@
 package saphjyr.ecs;
 
+import java.util.Locale;
+
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -42,7 +44,9 @@ public final class ItemClassifier {
             return false; // Check if the item is in the chest slot
         }
 
-        if (!stack.getItem().toString().toLowerCase().contains("chestplate")) {
+        // Locale.ROOT: a Turkish locale lowercases "I" to a dotless i, which
+        // would stop this matching
+        if (!stack.getItem().toString().toLowerCase(Locale.ROOT).contains("chestplate")) {
             return false; // Not a chestplate by name
         }
 

@@ -49,10 +49,13 @@ fi
 
 OUT="build/libs"
 
-# Stale jars from an earlier build, or from the pre-multiloader layout, would
-# otherwise be reported as if they had just been produced
+# Stale jars from an earlier build would otherwise be reported as if they had
+# just been produced. Only the loaders being rebuilt are cleared, so building
+# one loader no longer throws away the jars for the others.
 mkdir -p "$OUT"
-rm -f "$OUT"/*.jar
+for loader in "${LOADERS[@]}"; do
+    rm -f "$OUT"/*-"$loader"-*.jar
+done
 
 TASKS=()
 for loader in "${LOADERS[@]}"; do

@@ -214,13 +214,25 @@ def curseforge_publish(jar, loader, version, mc, changelog, release_type,
 
     known = curseforge_game_versions(token)
 
-    wanted = [mc] + LOADERS[loader]["curseforge"]
-    missing = [name for name in wanted if name not in known]
-    if missing:
+    if mc not in known:
         raise DeployError(
-            f"CurseForge does not know these game versions: {missing}. "
+            f"CurseForge does not know Minecraft {mc} yet. "
             "A brand new Minecraft version can take a while to appear."
         )
+
+    # A modloader tag CurseForge does not have, such as Quilt on some projects,
+    # should not block the release; the file is still perfectly usable
+    tags = []
+    for name in LOADERS[loader]["curseforge"]:
+        if name in known:
+            tags.append(name)
+        else:
+            print(f"    note: CurseForge has no '{name}' tag, uploading without it")
+
+    if not tags:
+        raise DeployError(f"CurseForge knows none of the loader tags for {loader}")
+
+    wanted = [mc] + tags
 
     metadata = {
         "changelog": changelog,

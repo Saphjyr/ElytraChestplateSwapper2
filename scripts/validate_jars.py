@@ -191,6 +191,14 @@ def validate_toml(loader, names, manifest_path, entrypoint):
     for key in manifest.get("dependencies", {}):
         check(loader, key in ids, f"dependency block [[dependencies.{key}]] matches a declared mod id")
 
+    # An unbounded Minecraft range makes the mod load on future versions, where
+    # the inventory internals it reaches into will have moved
+    for dependency in [d for block in manifest.get("dependencies", {}).values() for d in block]:
+        if dependency.get("modId") == "minecraft":
+            rng = dependency.get("versionRange", "")
+            check(loader, rng.endswith(")") and "," in rng and not rng.endswith(",)"),
+                  f"Minecraft version range {rng!r} has an upper bound")
+
     check(loader, entrypoint in names, f"@Mod class {entrypoint} is shipped")
 
     # The @Mod annotation has to name the same id as the manifest, or FML loads

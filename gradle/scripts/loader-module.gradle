@@ -26,6 +26,7 @@ processResources {
 	def properties = [
 		version          : project.version,
 		minecraft_version: rootProject.minecraft_version,
+		minecraft_version_range: rootProject.minecraft_version_range,
 	]
 	inputs.properties(properties)
 
