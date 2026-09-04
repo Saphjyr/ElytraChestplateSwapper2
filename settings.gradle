@@ -1,13 +1,16 @@
 pluginManagement {
 	repositories {
-		maven {
-			name = 'Fabric'
-			url = 'https://maven.fabricmc.net/'
-		}
-		mavenCentral()
+		maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+		maven { name = 'NeoForged'; url = 'https://maven.neoforged.net/releases/' }
+		maven { name = 'MinecraftForge'; url = 'https://maven.minecraftforge.net/' }
 		gradlePluginPortal()
+		mavenCentral()
 	}
 }
 
-// Should match your modid
 rootProject.name = 'elytra-chestplate-swapper'
+
+include 'common'
+include 'fabric'
+include 'neoforge'
+include 'forge'

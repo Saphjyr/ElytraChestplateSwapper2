@@ -19,10 +19,12 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
-      - name: make gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: build
-        run: ./gradlew build
+      - name: make scripts executable
+        run: chmod +x ./gradlew ./scripts/*.sh
+      - name: build every loader
+        run: ./scripts/build_mod.sh
+      - name: test shared logic and validate loader jars
+        run: ./scripts/test_ecs.sh --fast
       - name: capture build artifacts
         uses: actions/upload-artifact@v4
         with:

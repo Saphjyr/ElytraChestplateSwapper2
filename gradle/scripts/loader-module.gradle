@@ -1,0 +1,40 @@
+// Shared setup for the fabric/, neoforge/ and forge/ modules.
+//
+// The mod's actual logic lives once, in common/. Rather than compiling common/
+// separately and bundling the result, each loader module compiles common's
+// *source* against its own Minecraft. That keeps a single copy of the code
+// without any cross-loader remapping, and means a loader module contains only
+// its own entrypoint, its own manifest and its own toolchain.
+//
+// A module sets ext.modJarTaskName before applying this script, naming the task
+// that produces its final, loadable jar.
+
+def common = project(':common')
+
+sourceSets.main.java.srcDir common.file('src/main/java')
+sourceSets.main.resources.srcDir common.file('src/main/resources')
+
+base.archivesName = "${rootProject.archives_base_name}-${project.name}"
+
+processResources {
+	def properties = [
+		version          : project.version,
+		minecraft_version: rootProject.minecraft_version,
+	]
+	inputs.properties(properties)
+
+	filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml', 'META-INF/mods.toml']) {
+		expand(properties)
+	}
+}
+
+// Every loader jar is collected into one directory so scripts/build_mod.sh can
+// report them together
+tasks.register('collectJar', Copy) {
+	def producer = tasks.named(project.ext.modJarTaskName)
+	dependsOn producer
+	from producer
+	into rootProject.layout.buildDirectory.dir('libs')
+}
+
+tasks.named('build') { finalizedBy tasks.named('collectJar') }

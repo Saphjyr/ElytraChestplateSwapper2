@@ -1,0 +1,22 @@
+plugins {
+	id 'net.neoforged.moddev' version "${moddevgradle_version}"
+}
+
+ext.modJarTaskName = 'jar'
+apply from: rootProject.file('gradle/scripts/loader-module.gradle')
+
+neoForge {
+	version = rootProject.neoforge_version
+
+	mods {
+		"elytra-chestplate-swapper" {
+			sourceSet sourceSets.main
+		}
+	}
+
+	runs {
+		client {
+			client()
+		}
+	}
+}

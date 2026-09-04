@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC0-1.0"
+issueTrackerURL = "https://github.com/Saphjyr/ECS2/issues"
+
+[[mods]]
+modId = "elytra-chestplate-swapper"
+version = "${version}"
+displayName = "Elytra Chestplate Swapper"
+authors = "Saphjyr"
+logoFile = "assets/elytra-chestplate-swapper/icon.png"
+description = '''
+A simple quality of life mod that swaps between chestplate and elytra on a keystroke.
+'''
+
+[[mixins]]
+config = "ecs.mixins.json"
+
+[[dependencies.elytra-chestplate-swapper]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26.2,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.elytra-chestplate-swapper]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},)"
+ordering = "NONE"
+side = "CLIENT"

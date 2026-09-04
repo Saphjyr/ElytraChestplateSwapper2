@@ -1,0 +1,25 @@
+plugins {
+	id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+}
+
+ext.modJarTaskName = 'jar'
+apply from: rootProject.file('gradle/scripts/loader-module.gradle')
+
+repositories {
+	// ForgeGradle 7 serves Minecraft and Forge through its own generated repository
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+}
+
+minecraft {
+	runs {
+		register('client') {
+			workingDir.convention layout.projectDirectory.dir('run')
+		}
+	}
+}
+
+dependencies {
+	implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.forge_version}")
+}

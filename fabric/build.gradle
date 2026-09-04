@@ -1,0 +1,53 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+ext.modJarTaskName = 'jar'
+apply from: rootProject.file('gradle/scripts/loader-module.gradle')
+
+dependencies {
+	minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${rootProject.fabric_loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${rootProject.fabric_api_version}"
+}
+
+loom {
+	mods {
+		"elytra-chestplate-swapper" {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+// Client game tests. Fabric is the only loader with a client gametest API, so it
+// carries the end-to-end suite; the loader-independent logic is covered by the
+// JUnit tests in common/.
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.main.output
+	}
+}
+
+loom {
+	mods {
+		"ecs-gametest" {
+			sourceSet sourceSets.gametest
+		}
+	}
+
+	runs {
+		clientGameTest {
+			client()
+			name = "Client Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Dfabric.client.gametest=true"
+			vmArg "-Dfabric.client.gametest.modid=ecs-gametest"
+		}
+	}
+}
+
+dependencies {
+	gametestImplementation fabricApi.module("fabric-client-gametest-api-v1", rootProject.fabric_api_version)
+}

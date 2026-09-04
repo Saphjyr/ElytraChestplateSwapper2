@@ -1,0 +1,33 @@
+// The shared, loader-agnostic module.
+//
+// Nothing in here may reference Fabric, NeoForge or Forge APIs: the loader
+// modules compile this same source against their own Minecraft. This module
+// builds on its own purely so the JUnit suite can run without a loader, and
+// uses fabric-loom only as a convenient way to put a Minecraft jar on the
+// test classpath.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${rootProject.minecraft_version}"
+
+	// Mixin annotations, for the shared KeyboardMixin. Every loader ships Mixin
+	// at runtime; this is compile-only so common stays loader-independent.
+	compileOnly "net.fabricmc:sponge-mixin:${rootProject.mixin_version}"
+
+	testImplementation platform("org.junit:junit-bom:${rootProject.junit_version}")
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'passed', 'failed', 'skipped'
+		exceptionFormat = 'full'
+	}
+}
+
+// common produces no mod jar of its own
+tasks.matching { it.name in ['remapJar', 'remapSourcesJar'] }.configureEach { enabled = false }

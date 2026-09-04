@@ -16,7 +16,10 @@ It can be triggered outside of the inventory and inside too.
 
 ## Requirements
 
-This mod requires the Fabric API.  
+The mod is built for Fabric, NeoForge and Forge. The Fabric jar also runs on
+Quilt, since Quilt Loader reads `fabric.mod.json` and runs Fabric entrypoints.
+
+On Fabric and Quilt, this mod requires the Fabric API.
 
 [<img src="https://i.imgur.com/Ol1Tcf8.png" alt="Requires Fabric API" width="120"/>](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
 
@@ -28,19 +31,56 @@ Some public servers do not allow this kind of mods and can detect them if it is 
 
 Feel free to contribute to this project!  
 
+### Project layout
+
+The mod's logic lives once, in `common/`. Each loader module holds only its own
+entrypoint, its own manifest and its own build toolchain.
+
+```
+common/     the whole mod: swap logic, keybind, mixin. No loader APIs.
+fabric/     ClientModInitializer + fabric.mod.json      (also the Quilt jar)
+neoforge/   @Mod + neoforge.mods.toml
+forge/      @Mod + mods.toml
+```
+
+Loader modules do not depend on a compiled `common` artifact: they add
+`common/src/main/java` to their own source set, so the shared code is compiled
+against each loader's own Minecraft. `common/` builds on its own only so the
+JUnit suite can run without a loader.
+
+There is no single Gradle plugin covering all three loaders on this Minecraft
+version, so each module applies its own: fabric-loom for `common/` and
+`fabric/`, ModDevGradle for `neoforge/`, ForgeGradle 7 for `forge/`. All
+versions live in `gradle.properties`.
+
 ### Setup
 
-Refer to the [documentation](https://docs.fabricmc.net/) for more information on how to set up a development environment.  
 - IntelliJ IDEA: Use `Import Gradle Project`
 - VSCode: Use `./gradlew vscode` to generate the necessary files
 
 ### Running
 
-- IntelliJ IDEA: [Use the documentation](https://docs.fabricmc.net/develop/getting-started/launching-the-game)
+- Command Line: `./gradlew :fabric:runClient`, `:neoforge:runClient` or `:forge:runClient`
 - VSCode: Use the `Minecraft Client` task in the `Run and Debug` sidebar
-- Command Line: Use `./gradlew runClient` to start the game with the mod loaded
-
 
 ### Building
 
-- Command Line: Use `./gradlew build` to build the mod's jar file. The output will be in the `build/libs/` directory.
+```bash
+./scripts/build_mod.sh            # every loader, then reports the jars
+./scripts/build_mod.sh fabric     # just one
+./scripts/build_mod.sh --clean    # clean first
+```
+
+Jars land in `build/libs/`.
+
+### Testing
+
+```bash
+./scripts/test_ecs.sh             # JUnit, jar validation, Fabric client game tests
+./scripts/test_ecs.sh --fast      # skip the client game tests
+```
+
+Fabric is the only loader with a client gametest API, so the end-to-end suite
+runs there; the shared logic is covered by JUnit for every loader, and every
+loader jar is structurally validated. What is left for a human is in
+[MANUAL_TESTS.md](MANUAL_TESTS.md).
