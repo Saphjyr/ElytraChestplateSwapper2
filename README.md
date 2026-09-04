@@ -43,6 +43,12 @@ neoforge/   @Mod + neoforge.mods.toml
 forge/      @Mod + mods.toml
 ```
 
+Fabric and Quilt use the mod id `elytra-chestplate-swapper`, which is already
+published and must not change. Forge and NeoForge reject hyphens in a mod id
+(`^[a-z][a-z0-9_]{1,63}$`), so those two ship as `elytra_chestplate_swapper`.
+`scripts/validate_jars.py` enforces both, since a bad id only fails at mod
+discovery, long after the jar builds cleanly.
+
 Loader modules do not depend on a compiled `common` artifact: they add
 `common/src/main/java` to their own source set, so the shared code is compiled
 against each loader's own Minecraft. `common/` builds on its own only so the

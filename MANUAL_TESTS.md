@@ -28,6 +28,13 @@ genuinely differs per loader is the thin layer around it:
 
 Those three are what the cases below are actually testing.
 
+## Mod ids differ per loader
+
+Fabric and Quilt use `elytra-chestplate-swapper`; Forge and NeoForge use
+`elytra_chestplate_swapper`, because they reject hyphens. If a loader reports
+"Invalid modId found" the two have drifted apart, and the jar validation in
+`scripts/test_ecs.sh` should have caught it.
+
 ## Setup
 
 Launch a development client for the loader under test:

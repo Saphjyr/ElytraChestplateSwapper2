@@ -8,7 +8,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import saphjyr.ecs.ECSKeybind;
 
 /** NeoForge client entrypoint. */
-@Mod(value = "elytra-chestplate-swapper", dist = Dist.CLIENT)
+@Mod(value = "elytra_chestplate_swapper", dist = Dist.CLIENT)
 public class ElytraChestplateSwapperNeoForge {
 
     public ElytraChestplateSwapperNeoForge(IEventBus modBus) {

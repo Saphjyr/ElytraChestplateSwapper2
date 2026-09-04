@@ -14,7 +14,7 @@ import saphjyr.ecs.ECSKeybind;
  * listeners being added to a per-mod bus. Forge's @Mod has no dist attribute, so
  * the client-only registration is guarded explicitly.
  */
-@Mod("elytra-chestplate-swapper")
+@Mod("elytra_chestplate_swapper")
 public class ElytraChestplateSwapperForge {
 
     public ElytraChestplateSwapperForge() {

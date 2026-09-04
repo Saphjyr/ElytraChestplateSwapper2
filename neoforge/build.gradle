@@ -9,7 +9,7 @@ neoForge {
 	version = rootProject.neoforge_version
 
 	mods {
-		"elytra-chestplate-swapper" {
+		"elytra_chestplate_swapper" {
 			sourceSet sourceSets.main
 		}
 	}

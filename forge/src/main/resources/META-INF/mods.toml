@@ -4,7 +4,7 @@ license = "CC0-1.0"
 issueTrackerURL = "https://github.com/Saphjyr/ECS2/issues"
 
 [[mods]]
-modId = "elytra-chestplate-swapper"
+modId = "elytra_chestplate_swapper"
 version = "${version}"
 displayName = "Elytra Chestplate Swapper"
 authors = "Saphjyr"
@@ -16,14 +16,14 @@ A simple quality of life mod that swaps between chestplate and elytra on a keyst
 [[mixins]]
 config = "ecs.mixins.json"
 
-[[dependencies.elytra-chestplate-swapper]]
+[[dependencies.elytra_chestplate_swapper]]
 modId = "forge"
 type = "required"
 versionRange = "[65,)"
 ordering = "NONE"
 side = "CLIENT"
 
-[[dependencies.elytra-chestplate-swapper]]
+[[dependencies.elytra_chestplate_swapper]]
 modId = "minecraft"
 type = "required"
 versionRange = "[${minecraft_version},)"

@@ -9,12 +9,21 @@ covered by MANUAL_TESTS.md.
 """
 
 import json
+import re
 import sys
 import tomllib
 import zipfile
 from pathlib import Path
 
+# Fabric allows hyphens in a mod id and this one is already published, so it
+# must not change. Forge and NeoForge enforce a stricter pattern that forbids
+# them, so those two use an underscored id instead.
 MOD_ID = "elytra-chestplate-swapper"
+FML_MOD_ID = "elytra_chestplate_swapper"
+
+# Enforced by Forge and NeoForge; a hyphenated id fails at mod discovery with
+# "Invalid modId found", before the game window ever opens
+FML_MOD_ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 
 # Files every loader jar must carry, coming from common/
 SHARED = [
@@ -100,9 +109,24 @@ def validate_toml(loader, names, manifest_path, entrypoint):
     check(loader, True, f"{manifest_path} parses as TOML")
 
     ids = [mod.get("modId") for mod in manifest.get("mods", [])]
-    check(loader, MOD_ID in ids, f"mod id is {MOD_ID}")
+    check(loader, FML_MOD_ID in ids, f"mod id is {FML_MOD_ID}")
+
+    for mod_id in ids:
+        check(loader, bool(mod_id and FML_MOD_ID_PATTERN.fullmatch(mod_id)),
+              f"mod id {mod_id!r} matches {FML_MOD_ID_PATTERN.pattern}")
+
+    # A dependency block is keyed by the mod id it belongs to; a stale key there
+    # silently drops every dependency the mod declares
+    for key in manifest.get("dependencies", {}):
+        check(loader, key in ids, f"dependency block [[dependencies.{key}]] matches a declared mod id")
 
     check(loader, entrypoint in names, f"@Mod class {entrypoint} is shipped")
+
+    # The @Mod annotation has to name the same id as the manifest, or FML loads
+    # the jar and then finds no mod in it
+    entry_class = read(names, entrypoint)
+    check(loader, FML_MOD_ID.encode() in entry_class,
+          f"@Mod annotation references {FML_MOD_ID}")
 
     for mixin in manifest.get("mixins", []):
         check_mixin_config(loader, names, mixin["config"])
