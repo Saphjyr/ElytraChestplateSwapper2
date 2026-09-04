@@ -95,6 +95,16 @@ def validate_fabric(loader, names):
         check_mixin_config(loader, names, config)
 
 
+def jar_manifest_attribute(names, attribute):
+    raw = names.get("META-INF/MANIFEST.MF", b"").decode("utf-8", "replace")
+    # MANIFEST.MF wraps long lines with a leading space
+    raw = raw.replace("\r\n", "\n").replace("\n ", "")
+    for line in raw.splitlines():
+        if line.lower().startswith(attribute.lower() + ":"):
+            return line.split(":", 1)[1].strip()
+    return None
+
+
 def validate_toml(loader, names, manifest_path, entrypoint):
     if not check_present(loader, names, manifest_path, f"{manifest_path} is shipped"):
         return
@@ -128,8 +138,34 @@ def validate_toml(loader, names, manifest_path, entrypoint):
     check(loader, FML_MOD_ID.encode() in entry_class,
           f"@Mod annotation references {FML_MOD_ID}")
 
-    for mixin in manifest.get("mixins", []):
-        check_mixin_config(loader, names, mixin["config"])
+    # Forge and NeoForge diverged here, and using one's syntax in the other's
+    # manifest fails at mod discovery with an empty "broken toml" message
+    for dependency in [d for block in manifest.get("dependencies", {}).values() for d in block]:
+        if loader == "forge":
+            check(loader, "mandatory" in dependency,
+                  f"dependency on {dependency.get('modId')} uses Forge's 'mandatory' key")
+            check(loader, "type" not in dependency,
+                  f"dependency on {dependency.get('modId')} avoids NeoForge's 'type' key")
+        else:
+            check(loader, "type" in dependency,
+                  f"dependency on {dependency.get('modId')} uses NeoForge's 'type' key")
+
+    if loader == "forge":
+        # Forge reads mixin configs from the jar manifest; a [[mixins]] block
+        # here is NeoForge syntax and makes Forge reject the whole file
+        check(loader, "mixins" not in manifest,
+              "mods.toml has no [[mixins]] block, which Forge rejects")
+
+        configs = jar_manifest_attribute(names, "MixinConfigs")
+        check(loader, bool(configs), "jar manifest declares MixinConfigs")
+        for config in (configs or "").split(","):
+            config = config.strip()
+            if config:
+                check_mixin_config(loader, names, config)
+    else:
+        check(loader, bool(manifest.get("mixins")), "neoforge.mods.toml declares its mixin config")
+        for mixin in manifest.get("mixins", []):
+            check_mixin_config(loader, names, mixin["config"])
 
 
 def main(argv):

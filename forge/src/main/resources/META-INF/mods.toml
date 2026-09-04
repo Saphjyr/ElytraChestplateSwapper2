@@ -1,7 +1,11 @@
 modLoader = "javafml"
-loaderVersion = "[1,)"
+loaderVersion = "[65,)"
 license = "CC0-1.0"
 issueTrackerURL = "https://github.com/Saphjyr/ECS2/issues"
+
+# Forge skips loading this mod on dedicated servers, and sets the right
+# displayTest, so joining a vanilla server does not show a version mismatch
+clientSideOnly = true
 
 [[mods]]
 modId = "elytra_chestplate_swapper"
@@ -13,19 +17,20 @@ description = '''
 A simple quality of life mod that swaps between chestplate and elytra on a keystroke.
 '''
 
-[[mixins]]
-config = "ecs.mixins.json"
+# Forge reads mixin configs from the jar manifest's MixinConfigs attribute,
+# set in forge/build.gradle. The [[mixins]] block is NeoForge syntax and Forge
+# rejects the file if it appears here.
 
 [[dependencies.elytra_chestplate_swapper]]
 modId = "forge"
-type = "required"
+mandatory = true
 versionRange = "[65,)"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.elytra_chestplate_swapper]]
 modId = "minecraft"
-type = "required"
+mandatory = true
 versionRange = "[${minecraft_version},)"
 ordering = "NONE"
 side = "CLIENT"

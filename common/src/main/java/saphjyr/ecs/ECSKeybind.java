@@ -1,6 +1,8 @@
 package saphjyr.ecs;
 
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
@@ -15,6 +17,15 @@ public final class ECSKeybind {
     public static final String TRANSLATION_KEY = "key.ecs.swap";
     public static final int DEFAULT_KEY = GLFW.GLFW_KEY_GRAVE_ACCENT;
 
+    /**
+     * Logged once the keybind exists. scripts/smoke_client.sh watches for this
+     * when it launches each loader's client: seeing it proves the loader found
+     * the mod, read its manifest, loaded the entrypoint and ran client setup.
+     */
+    public static final String READY_MARKER = "[ECS-READY] swap keybind registered";
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("elytra-chestplate-swapper");
+
     private static SwapKeyBinding instance;
 
     private ECSKeybind() {
@@ -26,6 +37,7 @@ public final class ECSKeybind {
             KeyMapping.Category category = KeyMapping.Category.register(
                     Identifier.fromNamespaceAndPath("ecs", "swap"));
             instance = new SwapKeyBinding(TRANSLATION_KEY, DEFAULT_KEY, category);
+            LOGGER.info(READY_MARKER);
         }
         return instance;
     }

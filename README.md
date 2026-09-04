@@ -82,9 +82,15 @@ Jars land in `build/libs/`.
 ### Testing
 
 ```bash
-./scripts/test_ecs.sh             # JUnit, jar validation, Fabric client game tests
-./scripts/test_ecs.sh --fast      # skip the client game tests
+./scripts/test_ecs.sh             # everything
+./scripts/test_ecs.sh --fast      # JUnit and jar validation only, no clients
+./scripts/test_ecs.sh --no-gametest  # skip only the Fabric client game tests
+./scripts/smoke_client.sh         # just launch the NeoForge and Forge clients
 ```
+
+Four stages: JUnit over the shared logic, structural validation of every loader
+jar, a load smoke test that launches the NeoForge and Forge clients and waits
+for the mod to register its keybind, then the Fabric client game tests.
 
 Fabric is the only loader with a client gametest API, so the end-to-end suite
 runs there; the shared logic is covered by JUnit for every loader, and every

@@ -4,11 +4,14 @@
 # Three stages, in increasing cost:
 #   1. JUnit          - the shared swap logic in common/, covering all loaders
 #   2. Jar validation - every loader jar is built and structurally checked
-#   3. Client tests   - the Fabric client game tests, in a real client
+#   3. Load smoke     - NeoForge and Forge clients are launched far enough to
+#                       prove the mod is discovered and registers its keybind
+#   4. Client tests   - the Fabric client game tests, in a real client
 #
-# Fabric is the only loader with a client gametest API, so stage 3 runs there
-# only. What that leaves uncovered on NeoForge and Forge is listed in
-# MANUAL_TESTS.md.
+# Fabric is the only loader with a client gametest API, so stage 4 runs there
+# only. Stage 3 is what catches the loader-specific manifest failures that
+# build and validate cleanly and then abort before the title screen. What is
+# still left for a human is listed in MANUAL_TESTS.md.
 set -euo pipefail
 
 usage() {
@@ -16,8 +19,9 @@ usage() {
 Runs the Elytra Chestplate Swapper test suite.
 
 Usage:
-  ./scripts/test_ecs.sh                          # all three stages
-  ./scripts/test_ecs.sh --fast                   # stages 1 and 2 only, no client
+  ./scripts/test_ecs.sh                          # all four stages
+  ./scripts/test_ecs.sh --fast                   # stages 1 and 2 only, no clients
+  ./scripts/test_ecs.sh --no-gametest            # skip only the Fabric client tests
   ECS_TEST_ACCEPT_EULA=1 ./scripts/test_ecs.sh   # includes the latency test
   ECS_TEST_HEADED=1 ./scripts/test_ecs.sh        # watch the client in a window
 
@@ -25,13 +29,15 @@ Environment:
   ECS_TEST_ACCEPT_EULA   Accept the Minecraft EULA (https://aka.ms/MinecraftEULA) so the
                          dedicated server used by the latency test is allowed to start.
   ECS_TEST_HEADED        Run against the current display instead of Xvfb.
-  ECS_TEST_TIMEOUT       Seconds before the client run is killed. Defaults to 900.
+  ECS_TEST_TIMEOUT       Seconds before the client game test run is killed. Defaults to 900.
+  ECS_SMOKE_TIMEOUT      Seconds to wait for each loader client to load. Defaults to 600.
 
 Any other arguments are passed through to the Gradle client game test run.
 USAGE
 }
 
 FAST=""
+NO_GAMETEST=""
 GRADLE_ARGS=()
 
 for arg in "$@"; do
@@ -42,6 +48,9 @@ for arg in "$@"; do
             ;;
         --fast)
             FAST=1
+            ;;
+        --no-gametest)
+            NO_GAMETEST=1
             ;;
         *)
             GRADLE_ARGS+=("$arg")
@@ -58,11 +67,13 @@ LIBS="build/libs"
 
 JUNIT_STATUS=1
 JAR_STATUS=1
+SMOKE_STATUS=1
+SMOKE_RAN=""
 CLIENT_STATUS=1
 CLIENT_RAN=""
 
 # ---------------------------------------------------------------- stage 1
-echo "=============== 1/3  Shared logic (JUnit) ==============="
+echo "=============== 1/4  Shared logic (JUnit) ==============="
 set +e
 ./gradlew :common:test --console=plain 2>&1 | tee /dev/stderr | grep -cE 'PASSED|FAILED' > /dev/null
 JUNIT_STATUS=${PIPESTATUS[0]}
@@ -72,7 +83,7 @@ JUNIT_COUNT=$(find common/build/test-results/test -name 'TEST-*.xml' 2>/dev/null
 
 # ---------------------------------------------------------------- stage 2
 echo
-echo "=============== 2/3  Loader jars ==============="
+echo "=============== 2/4  Loader jars ==============="
 set +e
 ./scripts/build_mod.sh > /tmp/ecs-build.log 2>&1
 BUILD_STATUS=$?
@@ -92,7 +103,18 @@ fi
 # ---------------------------------------------------------------- stage 3
 if [ -z "$FAST" ]; then
     echo
-    echo "=============== 3/3  Fabric client game tests ==============="
+    echo "=============== 3/4  NeoForge and Forge load smoke ==============="
+    SMOKE_RAN=1
+    set +e
+    ./scripts/smoke_client.sh neoforge forge
+    SMOKE_STATUS=$?
+    set -e
+fi
+
+# ---------------------------------------------------------------- stage 4
+if [ -z "$FAST" ] && [ -z "$NO_GAMETEST" ]; then
+    echo
+    echo "=============== 4/4  Fabric client game tests ==============="
     CLIENT_RAN=1
 
     # A fresh run directory shows the accessibility onboarding overlay, which never
@@ -155,8 +177,16 @@ else
     echo "  FAIL  loader jars      see the output above"
 fi
 
+if [ -z "$SMOKE_RAN" ]; then
+    echo "  SKIP  loader clients   --fast was given"
+elif [ "$SMOKE_STATUS" -eq 0 ]; then
+    echo "  PASS  loader clients   neoforge and forge loaded the mod"
+else
+    echo "  FAIL  loader clients   see the output above"
+fi
+
 if [ -z "$CLIENT_RAN" ]; then
-    echo "  SKIP  client tests     --fast was given"
+    echo "  SKIP  client tests     skipped by a flag"
 elif grep -qa 'ECS-TEST-SUMMARY' "$LOG"; then
     grep -a '\[ECS-TEST\] \(PASS\|FAIL\)' "$LOG" | sed 's/^.*\[ECS-TEST\] /        /'
     grep -a 'ECS-TEST-SUMMARY.*total' "$LOG" | sed 's/^.*\[ECS-TEST-SUMMARY\] /  client tests: /'
@@ -167,13 +197,16 @@ else
 fi
 
 echo "----------------------------------------------"
-echo "  NeoForge and Forge are only checked at the jar level here."
-echo "  Their runtime behaviour is covered by MANUAL_TESTS.md."
+echo "  NeoForge and Forge are checked as far as loading and keybind"
+echo "  registration. Actual swapping there is covered by MANUAL_TESTS.md."
 echo "=============================================="
 
 STATUS=0
 [ "$JUNIT_STATUS" -eq 0 ] || STATUS=1
 [ "$JAR_STATUS" -eq 0 ] || STATUS=1
+if [ -n "$SMOKE_RAN" ] && [ "$SMOKE_STATUS" -ne 0 ]; then
+    STATUS=1
+fi
 if [ -n "$CLIENT_RAN" ] && [ "$CLIENT_STATUS" -ne 0 ]; then
     STATUS=1
 fi

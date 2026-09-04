@@ -16,10 +16,29 @@ minecraft {
 	runs {
 		register('client') {
 			workingDir.convention layout.projectDirectory.dir('run')
+
+			mods {
+				"elytra_chestplate_swapper" {
+					source sourceSets.main
+				}
+			}
 		}
 	}
 }
 
+// In a dev run FML treats each classpath entry as its own mod file, so it found
+// mods.toml in build/resources/main and the @Mod class nowhere, failing with
+// "constructed 0 mods". Emitting resources beside the classes makes the two a
+// single mod file. The packaged jar already has them together.
+sourceSets.main.output.resourcesDir = sourceSets.main.java.destinationDirectory
+
 dependencies {
 	implementation minecraft.dependency("net.minecraftforge:forge:${rootProject.forge_version}")
+}
+
+// Forge detects mixin configs through the jar manifest, not through mods.toml
+tasks.named('jar', Jar) {
+	manifest {
+		attributes['MixinConfigs'] = 'ecs.mixins.json'
+	}
 }

@@ -10,6 +10,7 @@ through.
 |---|---|---|
 | JUnit (`common/`) | Which slot the swap picks: search order, hotbar/off-hand/main-inventory preference, worn-item handling, the dead-player guard | all three, since the code is shared |
 | Jar validation | Manifest parses, mod id, expanded version, entrypoint class shipped, mixin config and its targets shipped | all three |
+| Load smoke (`smoke_client.sh`) | The loader's real client starts, finds the mod, loads its entrypoint and registers the keybind | NeoForge, Forge |
 | Fabric client game tests | The full swap end to end in a real client: screens, key input, packet round-trip | Fabric only |
 
 ## Why NeoForge and Forge need manual testing
@@ -26,7 +27,10 @@ genuinely differs per loader is the thin layer around it:
 - whether vanilla still calls `KeyMapping.setDown`, which `SwapKeyBinding` overrides
 - whether `KeyboardMixin` applies, since each loader patches key handling differently
 
-Those three are what the cases below are actually testing.
+The first of those is now automated: `scripts/smoke_client.sh` launches each
+loader's client and waits for the mod to log that it registered its keybind. So
+section 1 below is a re-check rather than the primary test. The remaining two
+still need a person, because they only show up when keys are actually pressed.
 
 ## Mod ids differ per loader
 
