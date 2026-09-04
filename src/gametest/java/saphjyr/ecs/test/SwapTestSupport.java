@@ -15,6 +15,10 @@ public final class SwapTestSupport {
 
     public static final int SETTLE_TICKS = 10;
 
+    public static final String PASS_MARKER = "[ECS-TEST] PASS";
+    public static final String FAIL_MARKER = "[ECS-TEST] FAIL";
+    public static final String SUMMARY_MARKER = "[ECS-TEST-SUMMARY]";
+
     private SwapTestSupport() {
     }
 

@@ -11,6 +11,9 @@ import static saphjyr.ecs.test.SwapTestSupport.pressSwapKey;
 import static saphjyr.ecs.test.SwapTestSupport.reset;
 import static saphjyr.ecs.test.SwapTestSupport.settle;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
@@ -27,6 +30,14 @@ public class SwapClientGameTest implements FabricClientGameTest {
     private static final String ELYTRA = "minecraft:elytra";
     private static final String CHESTPLATE = "minecraft:diamond_chestplate";
 
+    @FunctionalInterface
+    private interface TestCase {
+        void run(ClientGameTestContext context, TestServerContext server);
+    }
+
+    private final List<String> results = new ArrayList<>();
+    private int failed;
+
     @Override
     public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
@@ -34,21 +45,60 @@ public class SwapClientGameTest implements FabricClientGameTest {
 
             TestServerContext server = singleplayer.getServer();
 
-            emptyChestEquipsElytra(context, server);
-            emptyChestWithoutElytraDoesNothing(context, server);
-            wornElytraSwapsToChestplate(context, server);
-            wornChestplateSwapsToElytra(context, server);
-            wornChestplateWithoutElytraDoesNothing(context, server);
-            elytraInOffhandIsEquipped(context, server);
-            elytraInHotbarIsEquipped(context, server);
-            mainInventoryIsPreferredOverHotbar(context, server);
-            deadPlayerDoesNotSwap(context, server);
-            swapWorksInInventoryScreen(context, server);
-            otherScreensDoNotSwap(context, server);
-            repeatedPressOnlySwapsOnce(context, server);
+            run(context, server, "emptyChestEquipsElytra", this::emptyChestEquipsElytra);
+            run(context, server, "emptyChestWithoutElytraDoesNothing", this::emptyChestWithoutElytraDoesNothing);
+            run(context, server, "wornElytraSwapsToChestplate", this::wornElytraSwapsToChestplate);
+            run(context, server, "wornChestplateSwapsToElytra", this::wornChestplateSwapsToElytra);
+            run(context, server, "wornChestplateWithoutElytraDoesNothing", this::wornChestplateWithoutElytraDoesNothing);
+            run(context, server, "elytraInOffhandIsEquipped", this::elytraInOffhandIsEquipped);
+            run(context, server, "elytraInHotbarIsEquipped", this::elytraInHotbarIsEquipped);
+            run(context, server, "mainInventoryIsPreferredOverHotbar", this::mainInventoryIsPreferredOverHotbar);
+            run(context, server, "deadPlayerDoesNotSwap", this::deadPlayerDoesNotSwap);
+            run(context, server, "swapWorksInInventoryScreen", this::swapWorksInInventoryScreen);
+            run(context, server, "otherScreensDoNotSwap", this::otherScreensDoNotSwap);
+            run(context, server, "repeatedPressOnlySwapsOnce", this::repeatedPressOnlySwapsOnce);
         }
 
-        swapSurvivesServerLatency(context);
+        run(context, null, "swapSurvivesServerLatency", (ctx, unused) -> swapSurvivesServerLatency(ctx));
+
+        report();
+    }
+
+    private void run(ClientGameTestContext context, TestServerContext server, String name, TestCase test) {
+        try {
+            test.run(context, server);
+            results.add(SwapTestSupport.PASS_MARKER + " " + name);
+        } catch (Throwable t) {
+            failed++;
+            results.add(SwapTestSupport.FAIL_MARKER + " " + name + ": " + t);
+            recover(context);
+        }
+    }
+
+    // A failed case can leave a screen open or the keybind held, which would
+    // cascade into every case after it
+    private void recover(ClientGameTestContext context) {
+        try {
+            context.runOnClient(client -> {
+                saphjyr.ecs.ElytraChestplateSwapperClient.keyBinding.setPressedBypass(false);
+                client.setScreenAndShow(null);
+            });
+            SwapTestSupport.settle(context);
+        } catch (Throwable ignored) {
+            // Nothing better to do, the summary already records the failure
+        }
+    }
+
+    private void report() {
+        System.out.println(SwapTestSupport.SUMMARY_MARKER + " begin");
+        results.forEach(System.out::println);
+        System.out.println(SwapTestSupport.SUMMARY_MARKER + " "
+                + (results.size() - failed) + " passed, " + failed + " failed, " + results.size() + " total");
+        System.out.println(SwapTestSupport.SUMMARY_MARKER + " end");
+
+        if (failed > 0) {
+            throw new AssertionError(failed + " client game test(s) failed");
+        }
     }
 
     private void emptyChestEquipsElytra(ClientGameTestContext context, TestServerContext server) {
