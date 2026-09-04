@@ -109,8 +109,11 @@ CurseForge. It refuses to run on a dirty working tree, and skips anything a
 platform already hosts, so re-running after a partial deploy is safe.
 
 Version and Minecraft version come from `gradle.properties`; release notes come
-from the matching `### <version>` section of `CHANGELOG.md`. Three secrets are
-needed:
+from the matching `### <version>` section of `CHANGELOG.md`.
+
+Three credentials are needed. Copy `.env.example` to `.env` and fill it in, or
+set them in the environment; the environment wins if both are present. `.env`
+is gitignored and must never be committed.
 
 | Variable | What for | Where |
 |---|---|---|

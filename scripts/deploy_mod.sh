@@ -17,7 +17,11 @@ Usage:
   ./scripts/deploy_mod.sh --release-type beta
   ./scripts/deploy_mod.sh --skip-tests       # only if you have just run them
 
-Required environment:
+Credentials are read from a .env file in the repository root if one exists,
+otherwise from the environment. Anything already set in the environment wins,
+so a one-off override still works. .env is gitignored; never commit it.
+
+Required credentials:
   MODRINTH_TOKEN       Modrinth PAT with "Create versions" scope.
                        https://modrinth.com/settings/pats
   CURSEFORGE_TOKEN     CurseForge upload token, for publishing files.
@@ -64,6 +68,46 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+
+# Loads KEY=VALUE lines from .env without executing the file, so a stray
+# command in there cannot run. Values already in the environment are kept.
+load_env_file() {
+    local file="$1"
+    [ -f "$file" ] || return 0
+
+    local line key value
+    while IFS= read -r line || [ -n "$line" ]; do
+        # Strip leading space and an optional "export ", skip blanks and comments
+        line="${line#"${line%%[![:space:]]*}"}"
+        line="${line#export }"
+        case "$line" in
+            ''|'#'*) continue ;;
+            *=*) ;;
+            *) continue ;;
+        esac
+
+        key="${line%%=*}"
+        value="${line#*=}"
+
+        # Only accept plausible variable names
+        case "$key" in
+            *[!A-Za-z0-9_]*|'') continue ;;
+        esac
+
+        # Strip one layer of matching quotes
+        case "$value" in
+            '"'*'"') value="${value#\"}"; value="${value%\"}" ;;
+            "'"*"'") value="${value#\'}"; value="${value%\'}" ;;
+        esac
+
+        # An explicit environment variable takes precedence over the file
+        if [ -z "$(eval "printf '%s' \"\${$key:-}\"")" ]; then
+            export "$key=$value"
+        fi
+    done < "$file"
+}
+
+load_env_file .env
 
 prop() {
     sed -n "s/^$1=//p" gradle.properties | tail -1
