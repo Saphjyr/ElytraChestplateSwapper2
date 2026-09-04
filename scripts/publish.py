@@ -130,6 +130,17 @@ def find_jar(libs, loader, version, mc):
 
 # ------------------------------------------------------------------ Modrinth
 
+def modrinth_project(cache={}):
+    if not cache:
+        cache.update(request(f"{MODRINTH_API}/project/{MODRINTH_PROJECT}"))
+    return cache
+
+
+def modrinth_project_id():
+    """The base62 id. The slug is fine for reads but is rejected in a payload."""
+    return modrinth_project()["id"]
+
+
 def modrinth_existing(version_numbers_cache=[]):
     if not version_numbers_cache:
         versions = request(f"{MODRINTH_API}/project/{MODRINTH_PROJECT}/version")
@@ -141,34 +152,42 @@ def modrinth_version_number(version, mc, loader):
     return f"{version}+{mc}-{loader}"
 
 
-def modrinth_publish(jar, loader, version, mc, changelog, release_type, token, dry_run):
-    number = modrinth_version_number(version, mc, loader)
-
-    if number in modrinth_existing():
-        return "skipped", f"{number} is already published"
-
-    if dry_run:
-        return "would upload", f"{number} ({jar.name})"
-
+def modrinth_metadata(jar, loader, version, mc, changelog, release_type):
     dependencies = []
     if loader in FABRIC_API_DEPENDENTS:
         dependencies.append(
             {"project_id": FABRIC_API_MODRINTH_ID, "dependency_type": "required"}
         )
 
-    metadata = {
+    return {
         "name": display_name(MODRINTH_MOD_NAME, mc, loader, version),
-        "version_number": number,
+        "version_number": modrinth_version_number(version, mc, loader),
         "changelog": changelog,
         "dependencies": dependencies,
         "game_versions": [mc],
         "version_type": release_type,
         "loaders": LOADERS[loader]["modrinth"],
         "featured": False,
-        "project_id": MODRINTH_PROJECT,
+        # The base62 project id, not the slug: a slug with hyphens is rejected
+        # with "Invalid character '-' in base62 encoding"
+        "project_id": modrinth_project_id(),
         "file_parts": ["file"],
         "primary_file": "file",
     }
+
+
+def modrinth_publish(jar, loader, version, mc, changelog, release_type, token, dry_run):
+    number = modrinth_version_number(version, mc, loader)
+
+    if number in modrinth_existing():
+        return "skipped", f"{number} is already published"
+
+    # Built even for a dry run, so a payload the API would reject shows up
+    # before release day rather than during it
+    metadata = modrinth_metadata(jar, loader, version, mc, changelog, release_type)
+
+    if dry_run:
+        return "would upload", f"{number} ({jar.name})"
 
     body, content_type = multipart({"data": json.dumps(metadata)}, [("file", jar)])
     result = request(
