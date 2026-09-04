@@ -23,7 +23,34 @@ loom {
 			sourceSet sourceSets.client
 		}
 	}
+}
 
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.client.compileClasspath
+		runtimeClasspath += sourceSets.main.runtimeClasspath + sourceSets.client.runtimeClasspath
+		compileClasspath += sourceSets.main.output + sourceSets.client.output
+		runtimeClasspath += sourceSets.main.output + sourceSets.client.output
+	}
+}
+
+loom {
+	mods {
+		"ecs-gametest" {
+			sourceSet sourceSets.gametest
+		}
+	}
+
+	runs {
+		clientGameTest {
+			client()
+			name = "Client Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Dfabric.client.gametest=true"
+			vmArg "-Dfabric.client.gametest.modid=ecs-gametest"
+		}
+	}
 }
 
 dependencies {
@@ -34,7 +61,8 @@ dependencies {
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
-	
+
+	gametestImplementation fabricApi.module("fabric-client-gametest-api-v1", project.fabric_api_version)
 }
 
 processResources {

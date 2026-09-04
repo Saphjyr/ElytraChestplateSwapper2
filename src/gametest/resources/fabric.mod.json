@@ -1,0 +1,16 @@
+{
+	"schemaVersion": 1,
+	"id": "ecs-gametest",
+	"version": "1.0.0",
+	"name": "Elytra Chestplate Swapper Game Tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"saphjyr.ecs.test.SwapClientGameTest"
+		]
+	},
+	"depends": {
+		"elytra-chestplate-swapper": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}
