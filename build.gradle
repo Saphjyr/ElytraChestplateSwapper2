@@ -1,3 +1,5 @@
+import org.gradle.api.attributes.java.TargetJvmVersion
+
 // Root build: shared, loader-agnostic configuration only.
 //
 // Each module applies its own Minecraft toolchain plugin, because there is no
@@ -20,14 +22,30 @@ subprojects {
 		mavenCentral()
 	}
 
+	// Minecraft and the loaders require a Java 25 runtime, and Gradle matches
+	// dependencies against these values, so they stay at 25.
 	java {
 		sourceCompatibility = JavaVersion.VERSION_25
 		targetCompatibility = JavaVersion.VERSION_25
 	}
 
 	tasks.withType(JavaCompile).configureEach {
-		it.options.release = 25
+		// Emit Java 21 bytecode even so. Forge ships upstream Mixin 0.8.7,
+		// whose highest compatibility level is JAVA_21, and Mixin rejects a
+		// mixin class whose class file version is newer than the level its
+		// config declares. A Java 25 runtime loads these classes fine.
+		it.options.release = 21
 		it.options.encoding = 'UTF-8'
+	}
+
+	// Lowering the release above also lowers the JVM version Gradle asks
+	// dependencies for, and Minecraft and the loaders publish themselves as
+	// requiring 25. The bytecode we emit and the runtime we need are different
+	// questions, so state the runtime explicitly.
+	configurations.configureEach {
+		if (canBeResolved) {
+			attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+		}
 	}
 
 	tasks.withType(Jar).configureEach {

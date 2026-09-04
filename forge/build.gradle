@@ -17,6 +17,11 @@ minecraft {
 		register('client') {
 			workingDir.convention layout.projectDirectory.dir('run')
 
+			// In a dev run there is no jar, so the MixinConfigs manifest
+			// attribute below does not apply and Mixin would never load our
+			// config. Without this the run cannot catch mixin problems at all.
+			args '--mixin.config=ecs.mixins.json'
+
 			mods {
 				"elytra_chestplate_swapper" {
 					source sourceSets.main

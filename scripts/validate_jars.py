@@ -25,6 +25,13 @@ FML_MOD_ID = "elytra_chestplate_swapper"
 # "Invalid modId found", before the game window ever opens
 FML_MOD_ID_PATTERN = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 
+# Forge bundles upstream Mixin 0.8.7, whose CompatibilityLevel enum stops at
+# JAVA_21. Fabric's fork goes to JAVA_25, so a shared config has to stay at 21.
+MAX_MIXIN_JAVA = 21
+
+# Class file major version 65 is Java 21
+CLASS_FILE_OFFSET = 44
+
 # Files every loader jar must carry, coming from common/
 SHARED = [
     "saphjyr/ecs/SwapPlanner.class",
@@ -49,6 +56,11 @@ def check(loader, ok, message):
     else:
         print(f"  FAIL {loader}: {message}")
         failures.append(f"{loader}: {message}")
+    return ok
+
+
+def class_file_major(data):
+    return int.from_bytes(data[6:8], "big")
 
 
 def check_mixin_config(loader, names, config_name):
@@ -56,9 +68,34 @@ def check_mixin_config(loader, names, config_name):
         return
     config = json.loads(read(names, config_name))
     package = config["package"].replace(".", "/")
+
+    # Forge ships upstream Mixin, which stops at JAVA_21. Declaring anything
+    # higher aborts the game at launch with "compatibility level ... which is
+    # not recognised", even though the jar is otherwise perfectly good.
+    level = config.get("compatibilityLevel")
+    check(loader, bool(level), "mixin config declares a compatibilityLevel")
+
+    java_version = None
+    if level:
+        match = re.fullmatch(r"JAVA_(\d+)", level)
+        check(loader, bool(match), f"compatibilityLevel {level!r} is well formed")
+        if match:
+            java_version = int(match.group(1))
+            check(loader, java_version <= MAX_MIXIN_JAVA,
+                  f"compatibilityLevel {level} is at most JAVA_{MAX_MIXIN_JAVA}, "
+                  "which every loader's Mixin knows")
+
     for mixin in config.get("mixins", []) + config.get("client", []) + config.get("server", []):
         path = f"{package}/{mixin.replace('.', '/')}.class"
-        check(loader, path in names, f"mixin {mixin} is shipped")
+        if not check(loader, path in names, f"mixin {mixin} is shipped"):
+            continue
+
+        # Mixin refuses a mixin class newer than the declared level
+        if java_version is not None:
+            major = class_file_major(read(names, path))
+            check(loader, major <= java_version + CLASS_FILE_OFFSET,
+                  f"mixin {mixin} is compiled for Java {major - CLASS_FILE_OFFSET}, "
+                  f"within its JAVA_{java_version} compatibility level")
 
 
 def check_present(loader, names, path, message):

@@ -32,7 +32,7 @@ TIMEOUT="${ECS_SMOKE_TIMEOUT:-600}"
 OUT="build/smoke"
 
 # Mod discovery giving up. These all happen before the game window appears.
-FAILURE_PATTERN='ModFileLoadingException|Invalid modId|broken toml|Failed to load mod|Missing or unsupported mandatory dependencies|Mixin apply failed|MixinApplyError|Cannot load mixin|LoaderExceptionModCrash|Failed to start Minecraft|constructed 0 mods|classes are missing, but are reported in the mods.toml|Mod loading error has occurred|Mod Loading has failed|ModLoadingException'
+FAILURE_PATTERN='ModFileLoadingException|Invalid modId|broken toml|Failed to load mod|Missing or unsupported mandatory dependencies|Mixin apply failed|MixinApplyError|Cannot load mixin|LoaderExceptionModCrash|Failed to start Minecraft|constructed 0 mods|classes are missing, but are reported in the mods.toml|Mod loading error has occurred|Mod Loading has failed|ModLoadingException|MixinInitialisationError|is not recognised|InvalidMixinException'
 
 # The client could not get a usable GL context, which says nothing about the mod
 DISPLAY_PATTERN='Failed to create window|GLFW error|Requested GL version .* got version 0|No OpenGL context|glfwInit failed'
