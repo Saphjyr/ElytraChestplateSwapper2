@@ -17,7 +17,7 @@ sourceSets.main.resources.srcDir common.file('src/main/resources')
 base.archivesName = rootProject.archives_base_name
 
 // Keep the published naming convention exactly as a prefix and add the loader
-// last: elytra-chestplate-swapper-2.1.0-MC26.2-fabric.jar
+// last: elytra-chestplate-swapper-2.1.0-MC26.3-fabric.jar
 tasks.withType(Jar).configureEach {
 	archiveVersion = "${project.version}-MC${rootProject.minecraft_version}-${project.name}"
 }

@@ -243,7 +243,13 @@ def main(argv):
         return 2
 
     libs = Path(argv[1])
-    for loader in ("fabric", "neoforge", "forge"):
+    # Forge is absent while it has no build for the current Minecraft version.
+    # A forge jar is still validated when one has been built explicitly.
+    loaders = ["fabric", "neoforge"]
+    if list(libs.glob(f"{MOD_ID}-*-MC*-forge.jar")):
+        loaders.append("forge")
+
+    for loader in loaders:
         pattern = f"{MOD_ID}-*-MC*-{loader}.jar"
         matches = sorted(libs.glob(pattern))
         if not matches:

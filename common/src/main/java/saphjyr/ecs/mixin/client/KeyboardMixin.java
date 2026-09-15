@@ -3,7 +3,7 @@ package saphjyr.ecs.mixin.client;
 import saphjyr.ecs.ECSKeybind;
 import saphjyr.ecs.SwapKeyBinding;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -22,15 +22,14 @@ public class KeyboardMixin {
         // Key presses can arrive before the loader has run client setup
         if (keyBinding == null) return;
 
-        int boundKey = keyBinding.getKey().getValue();
-
-        if (boundKey == GLFW.GLFW_KEY_UNKNOWN || boundKey != keyEvent.key()) {
+        // matches() covers both the unbound key and the wrong key
+        if (!keyBinding.matches(keyEvent)) {
             return;
         }
 
         switch (action) {
-            case GLFW.GLFW_PRESS -> keyBinding.setPressedBypass(true);
-            case GLFW.GLFW_RELEASE -> keyBinding.setPressedBypass(false);
+            case InputConstants.PRESS -> keyBinding.setPressedBypass(true);
+            case InputConstants.RELEASE -> keyBinding.setPressedBypass(false);
             default -> { }
         }
 	}

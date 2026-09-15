@@ -15,7 +15,7 @@ usage() {
 Launches each loader's client and checks the mod loads.
 
 Usage:
-  ./scripts/smoke_client.sh                 # neoforge and forge
+  ./scripts/smoke_client.sh                 # neoforge
   ./scripts/smoke_client.sh neoforge        # only the named loaders
   ./scripts/smoke_client.sh fabric neoforge forge
 
@@ -44,8 +44,9 @@ DISPLAY_PATTERN='Failed to create window|GLFW error|Requested GL version .* got 
 
 LOADERS=("$@")
 if [ ${#LOADERS[@]} -eq 0 ]; then
-    # Fabric is covered far more thoroughly by the client game tests
-    LOADERS=(neoforge forge)
+    # Fabric is covered far more thoroughly by the client game tests, and
+    # Forge has no build for the current Minecraft version
+    LOADERS=(neoforge)
 fi
 
 case "${1:-}" in

@@ -4,7 +4,7 @@
 # Three stages, in increasing cost:
 #   1. JUnit          - the shared swap logic in common/, covering all loaders
 #   2. Jar validation - every loader jar is built and structurally checked
-#   3. Load smoke     - NeoForge and Forge clients are launched far enough to
+#   3. Load smoke     - the NeoForge client is launched far enough to
 #                       prove the mod is discovered and registers its keybind
 #   4. Client tests   - the Fabric client game tests, in a real client
 #
@@ -103,10 +103,10 @@ fi
 # ---------------------------------------------------------------- stage 3
 if [ -z "$FAST" ]; then
     echo
-    echo "=============== 3/4  NeoForge and Forge load smoke ==============="
+    echo "=============== 3/4  NeoForge load smoke ==============="
     SMOKE_RAN=1
     set +e
-    ./scripts/smoke_client.sh neoforge forge
+    ./scripts/smoke_client.sh neoforge
     SMOKE_STATUS=$?
     set -e
 fi
@@ -172,7 +172,7 @@ else
 fi
 
 if [ "$JAR_STATUS" -eq 0 ]; then
-    echo "  PASS  loader jars      fabric, neoforge, forge built and validated"
+    echo "  PASS  loader jars      fabric and neoforge built and validated"
 else
     echo "  FAIL  loader jars      see the output above"
 fi
@@ -180,7 +180,7 @@ fi
 if [ -z "$SMOKE_RAN" ]; then
     echo "  SKIP  loader clients   --fast was given"
 elif [ "$SMOKE_STATUS" -eq 0 ]; then
-    echo "  PASS  loader clients   neoforge and forge loaded the mod"
+    echo "  PASS  loader clients   neoforge loaded the mod"
 else
     echo "  FAIL  loader clients   see the output above"
 fi
@@ -197,7 +197,7 @@ else
 fi
 
 echo "----------------------------------------------"
-echo "  NeoForge and Forge are checked as far as loading and keybind"
+echo "  NeoForge is checked as far as loading and keybind"
 echo "  registration. Actual swapping there is covered by MANUAL_TESTS.md."
 echo "=============================================="
 

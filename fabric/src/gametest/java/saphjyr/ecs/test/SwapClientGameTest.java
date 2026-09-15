@@ -16,7 +16,7 @@ import java.util.List;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerConnection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerConnection;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestDedicatedServerContext;
@@ -41,7 +41,7 @@ public class SwapClientGameTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-            singleplayer.getClientLevel().waitForChunksRender();
+            singleplayer.getConnection().waitForChunksRender();
 
             TestServerContext server = singleplayer.getServer();
 
@@ -263,8 +263,8 @@ public class SwapClientGameTest implements FabricClientGameTest {
         String test = "swapSurvivesServerLatency";
 
         try (TestDedicatedServerContext server = context.worldBuilder().createServer()) {
-            try (TestServerConnection connection = server.connect()) {
-                connection.getClientLevel().waitForChunksRender();
+            try (TestDedicatedServerConnection connection = server.connect()) {
+                connection.waitForChunksRender();
 
                 reset(context, server);
                 give(context, server, "inventory.0", ELYTRA);

@@ -1,6 +1,6 @@
 package saphjyr.ecs;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,7 +15,9 @@ import net.minecraft.resources.Identifier;
 public final class ECSKeybind {
 
     public static final String TRANSLATION_KEY = "key.ecs.swap";
-    public static final int DEFAULT_KEY = GLFW.GLFW_KEY_GRAVE_ACCENT;
+    // 26.3 swapped GLFW for SDL, so key codes are Minecraft's own values now
+    // rather than GLFW's. InputConstants is where they live.
+    public static final int DEFAULT_KEY = InputConstants.KEY_GRAVE;
 
     /**
      * Logged once the keybind exists. scripts/smoke_client.sh watches for this
