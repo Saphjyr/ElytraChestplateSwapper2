@@ -14,9 +14,11 @@ Used for version 1.21.5 and later.
 - Updated to Minecraft 26.3, which replaced GLFW with SDL: key codes changed
   value, so the default keybind and the key press handling now read Minecraft's
   own `InputConstants` instead of GLFW's constants
-- NeoForge builds against 26.3.0.0-beta, the only NeoForge release for this
-  Minecraft version, so the NeoForge jar is published as a beta
-- Forge is on hold: it has published no build for Minecraft 26.3
+- NeoForge has published only beta builds for Minecraft 26.3, so the NeoForge
+  jar is built against the latest of those (26.3.0.36-beta) and published on the
+  beta channel until a stable NeoForge release appears
+- Forge now has a Minecraft 26.3 build (26.3-66.0.8), so the Forge jar is built
+  and published as a release alongside Fabric
 - Added NeoForge and Forge support, alongside Fabric and Quilt
 - Split the project into a shared `common` module and one module per loader, so
   the mod's logic exists once and is compiled for every loader

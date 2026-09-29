@@ -6,11 +6,8 @@ usage() {
     cat <<'USAGE'
 Builds the Elytra Chestplate Swapper for every supported loader.
 
-Forge is excluded: it has published no build for the current Minecraft
-version. See forge_version in gradle.properties.
-
 Usage:
-  ./scripts/build_mod.sh                 # build fabric and neoforge
+  ./scripts/build_mod.sh                 # build fabric, neoforge and forge
   ./scripts/build_mod.sh fabric          # build only the named loaders
   ./scripts/build_mod.sh --clean         # clean first, then build everything
 
@@ -23,10 +20,7 @@ USAGE
 
 cd "$(dirname "$0")/.."
 
-# Forge has no build for the current Minecraft version, so it is not built by
-# default. Naming it explicitly still works, but the jar it produces is
-# compiled against the older Minecraft the pinned forge_version targets.
-ALL_LOADERS=(fabric neoforge)
+ALL_LOADERS=(fabric neoforge forge)
 LOADERS=()
 GRADLE_ARGS=()
 CLEAN=""

@@ -318,8 +318,7 @@ def main():
                         choices=["release", "beta", "alpha"])
     parser.add_argument("--platform", default="both",
                         choices=["both", "modrinth", "curseforge"])
-    # Forge is absent while it has no build for the current Minecraft version.
-    parser.add_argument("--loaders", default="fabric,neoforge")
+    parser.add_argument("--loaders", default="fabric,neoforge,forge")
     parser.add_argument("--dry-run", action="store_true",
                         help="report what would happen, upload nothing")
     args = parser.parse_args()

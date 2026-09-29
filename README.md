@@ -16,13 +16,12 @@ It can be triggered outside of the inventory and inside too.
 
 ## Requirements
 
-The mod is built for Fabric and NeoForge. The Fabric jar also runs on
+The mod is built for Fabric, NeoForge and Forge. The Fabric jar also runs on
 Quilt, since Quilt Loader reads `fabric.mod.json` and runs Fabric entrypoints.
 
-Forge support is on hold: Forge has published no build for the current
-Minecraft version. The `forge/` module is still in the tree and still builds
-against the older `forge_version` pinned in `gradle.properties`, but it is not
-built by default and no Forge jar is published for this Minecraft version.
+NeoForge has published only beta builds for the current Minecraft version, so
+the NeoForge jar is built against the latest of those and published on the beta
+channel until a stable NeoForge release appears.
 
 On Fabric and Quilt, this mod requires the Fabric API.
 
@@ -90,11 +89,11 @@ Jars land in `build/libs/`.
 ./scripts/test_ecs.sh             # everything
 ./scripts/test_ecs.sh --fast      # JUnit and jar validation only, no clients
 ./scripts/test_ecs.sh --no-gametest  # skip only the Fabric client game tests
-./scripts/smoke_client.sh         # just launch the NeoForge client
+./scripts/smoke_client.sh         # just launch the NeoForge and Forge clients
 ```
 
 Four stages: JUnit over the shared logic, structural validation of every loader
-jar, a load smoke test that launches the NeoForge client and waits
+jar, a load smoke test that launches the NeoForge and Forge clients and waits
 for the mod to register its keybind, then the Fabric client game tests.
 
 Fabric is the only loader with a client gametest API, so the end-to-end suite
