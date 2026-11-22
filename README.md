@@ -19,10 +19,6 @@ It can be triggered outside of the inventory and inside too.
 The mod is built for Fabric, NeoForge and Forge. The Fabric jar also runs on
 Quilt, since Quilt Loader reads `fabric.mod.json` and runs Fabric entrypoints.
 
-NeoForge has published only beta builds for the current Minecraft version, so
-the NeoForge jar is built against the latest of those and published on the beta
-channel until a stable NeoForge release appears.
-
 On Fabric and Quilt, this mod requires the Fabric API.
 
 [<img src="https://i.imgur.com/Ol1Tcf8.png" alt="Requires Fabric API" width="120"/>](https://www.curseforge.com/minecraft/mc-mods/fabric-api)
