@@ -213,8 +213,18 @@ def curseforge_game_versions(token, cache={}):
         versions = request(
             f"{CURSEFORGE_UPLOAD_API}/game/versions", headers={"X-Api-Token": token}
         )
+        types = request(
+            f"{CURSEFORGE_UPLOAD_API}/game/version-types", headers={"X-Api-Token": token}
+        )
+        # Addons and Bukkit reuse Minecraft version names, but uploads reject their ids
+        usable = {
+            entry["id"] for entry in types
+            if entry["slug"] in ("modloader", "environment")
+            or entry["slug"].startswith("minecraft-")
+        }
         for entry in versions:
-            cache.setdefault(entry["name"], entry["id"])
+            if entry["gameVersionTypeID"] in usable:
+                cache.setdefault(entry["name"], entry["id"])
     return cache
 
 
