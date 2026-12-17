@@ -22,6 +22,17 @@ subprojects {
 		mavenCentral()
 	}
 
+	// Central hosts none of these, and asking anyway gets CI rate limited (HTTP 429)
+	repositories.withType(MavenArtifactRepository).configureEach { repo ->
+		if (repo.name.startsWith('MavenRepo')) {
+			repo.content {
+				excludeGroup 'net.minecraft'
+				excludeGroupAndSubgroups 'com.mojang'
+				excludeVersionByRegex '.*', '.*', '.*-mojang.*'
+			}
+		}
+	}
+
 	// Minecraft and the loaders require a Java 25 runtime, and Gradle matches
 	// dependencies against these values, so they stay at 25.
 	java {
