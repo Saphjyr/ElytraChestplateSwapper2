@@ -19,10 +19,9 @@ config = "ecs.mixins.json"
 [[dependencies.elytra_chestplate_swapper]]
 modId = "neoforge"
 type = "required"
-# Maven sorts a "-beta" qualifier below the plain release, so "[26.3,)" would
-# reject 26.3.0.0-beta, the only NeoForge build for this Minecraft version.
-# Raise this to "[26.3,)" once a stable NeoForge 26.3 exists.
-versionRange = "[26.3.0.0-beta,)"
+# Maven sorts "-beta" below the plain release, so "[26.4,)" would reject the
+# betas, the only NeoForge builds for this Minecraft version.
+versionRange = "[26.4.0.0-beta,)"
 ordering = "NONE"
 side = "CLIENT"
 

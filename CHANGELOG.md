@@ -9,6 +9,12 @@ Check [https://github.com/Saphjyr/ElytraChestplateSwapper](https://github.com/Sa
 
 Used for version 1.21.5 and later.  
 
+### 2.1.2
+
+- Updated to Minecraft 26.4 on Fabric, NeoForge and Forge
+- NeoForge has published only beta builds for Minecraft 26.4, so the NeoForge
+  jar is built against 26.4.0.34-beta and published on the beta channel
+
 ### 2.1.1
 
 - NeoForge now has a stable Minecraft 26.3 release, so the NeoForge jar is built
